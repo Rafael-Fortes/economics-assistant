@@ -2,14 +2,9 @@ from smolagents import ToolCallingAgent, LiteLLMModel
 from .prompts import PERSONAL_FINANCE_SYSTEM_PROMPT
 from ...tools.personal_finance import (
     AddTransactionTool,
-    ClassifyCategoryTool,
-    GetReportTool,
-    AddCategoryTool,
-    ReadTransactionsTool,
-    GetInsightsTool,
-    UpdateTransactionTool,
-    DeleteTransactionTool,
 )
+
+from ...config.constants import GROQ_API_URL, GROQ_API_KEY
 
 
 def create_agent(model_id: str = "groq/llama-3.3-70b-versatile") -> ToolCallingAgent:
@@ -22,24 +17,19 @@ def create_agent(model_id: str = "groq/llama-3.3-70b-versatile") -> ToolCallingA
     Returns:
         ToolCallingAgent configured with personal finance tools
     """
-    model = LiteLLMModel(model_id=model_id)
-    
+    model = LiteLLMModel(
+        model_id=model_id,
+        api_base=GROQ_API_URL,
+        api_key=GROQ_API_KEY,
+    )
+
     tools = [
         AddTransactionTool(),
-        ClassifyCategoryTool(),
-        GetReportTool(),
-        AddCategoryTool(),
-        ReadTransactionsTool(),
-        GetInsightsTool(),
-        UpdateTransactionTool(),
-        DeleteTransactionTool(),
     ]
     
     agent = ToolCallingAgent(
         tools=tools,
         model=model,
-        system_prompt=PERSONAL_FINANCE_SYSTEM_PROMPT,
-        max_steps=10,
     )
     
     return agent

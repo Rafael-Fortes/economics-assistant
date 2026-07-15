@@ -1,98 +1,39 @@
-from datetime import datetime
-import pandas as pd
 from smolagents import Tool
-from .utils import load_transactions, save_transactions, ensure_data_dir
-
+from .utils import manager_request
 
 class AddTransactionTool(Tool):
     name = "add_transaction"
-    description = """
-    Registers a new transaction in the CSV file.
-    Validates amount > 0, generates incremental ID, adds timestamp automatically.
-    """
+    description = "Add a new transaction to the database"
     inputs = {
         "amount": {
             "type": "number",
-            "description": "Transaction amount (must be positive)"
+            "description": "O valor da transação"
         },
         "description": {
             "type": "string",
-            "description": "Transaction description"
+            "description": "A descrição da transação"
         },
-        "category": {
-            "type": "string",
-            "description": "Transaction category"
-        },
-        "location": {
-            "type": "string",
-            "nullable": True,
-            "description": "Optional location/place of transaction"
-        },
-        "payment_method": {
-            "type": "string",
-            "nullable": True,
-            "description": "Optional payment method (credit_card, debit_card, cash, etc.)"
-        },
-        "notes": {
-            "type": "string",
-            "nullable": True,
-            "description": "Optional additional notes"
-        }
     }
     output_type = "string"
 
-    def forward(
-        self,
-        amount: float,
-        description: str,
-        category: str,
-        location: str = None,
-        payment_method: str = None,
-        notes: str = None
-    ) -> str:
+    def forward(self, amount: float, description: str):
         """
-        Adds a new transaction to the CSV file.
-        
+        Add a new transaction to the database
+
         Args:
-            amount: Transaction amount (must be > 0)
-            description: Transaction description
-            category: Category name
-            location: Optional location
-            payment_method: Optional payment method
-            notes: Optional notes
-            
+            amount: The amount of the transaction
+            description: The description of the transaction
+
         Returns:
-            Confirmation message with transaction ID
-            
-        Raises:
-            ValueError: If amount <= 0
+            The transaction created
         """
-        if amount <= 0:
-            raise ValueError(f"Amount must be positive, got {amount}")
-        
-        ensure_data_dir()
-        df = load_transactions()
-        
-        if df.empty or "id" not in df.columns:
-            new_id = 1
-        else:
-            new_id = int(df["id"].max()) + 1 if not df["id"].isna().all() else 1
-        
-        timestamp = datetime.now().isoformat()
-        
-        new_transaction = {
-            "id": new_id,
-            "timestamp": timestamp,
+        body = {
             "amount": amount,
-            "category": category,
             "description": description,
-            "location": location or "",
-            "transaction_type": "expense",
-            "payment_method": payment_method or "",
-            "notes": notes or ""
         }
-        
-        df = pd.concat([df, pd.DataFrame([new_transaction])], ignore_index=True)
-        save_transactions(df)
-        
-        return f"Transaction #{new_id} added: R$ {amount:.2f} in {category} - {description}"
+        response = manager_request("manager/transaction", "POST", body)
+        return f"Transaction added successfully: {response['data']['transaction']}"
+
+if __name__ == "__main__":
+    tool = AddTransactionTool()
+    print(tool.forward(amount=100, description="Test transaction"))

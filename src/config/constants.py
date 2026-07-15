@@ -5,6 +5,8 @@ GROQ_API_URL = os.getenv("GROQ_API_URL")
 
 MODEL_NAME = os.getenv("MODEL_NAME", "meta-llama/llama-4-scout-17b-16e-instruct")
 
+ECONOMICS_ASSISTANT_MANAGER_BASE_URL = os.getenv("ECONOMICS_ASSISTANT_MANAGER_BASE_URL", "http://localhost:8000")
+
 if not GROQ_API_KEY:
     raise ValueError("GROQ_API_KEY is not set")
 
